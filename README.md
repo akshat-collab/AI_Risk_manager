@@ -149,7 +149,7 @@ Required columns (aliases accepted):
 
 Optional: `timestamp`, `transaction_id`.
 
-No payment credentials or unnecessary personal data are collected. Uploads are capped at **10 MB**, `.csv` / `.xlsx` only.
+No payment credentials or unnecessary personal data are collected. Uploads are capped at **10 MB**, `.csv` / `.xlsx` only. Datasets with more than **50,000 rows** are randomly sampled down to 50,000 before training.
 
 ---
 
@@ -212,12 +212,15 @@ On **Cost Analysis** you set the cost of a false positive, the cost of a false n
 | POST | `/api/predict` | Score one transaction |
 | POST | `/api/analyze` | Same as predict |
 | GET | `/api/transactions` | Search / filter / paginate |
+| GET | `/api/transactions/{transaction_id}` | Score and explanation for one scored transaction (404 if the id is unknown) |
 | GET | `/api/metrics` | KPI + test snapshot |
 | GET | `/api/model-performance` | Full comparison + curves |
 | GET | `/api/risk-distribution` | LOW–CRITICAL mix |
 | GET | `/api/alerts` | Alert center + spike |
 | GET | `/api/trends` | Time and segment charts |
-| GET | `/api/cost-analysis` | Threshold vs cost |
+| GET | `/api/cost-analysis` | Threshold vs cost (costs and threshold as query parameters) |
+| POST | `/api/cost-analysis` | Same result, with the costs and threshold in a JSON body |
+| GET | `/api/options` | Allowed device types, payment methods, locations and merchant categories |
 | POST | `/api/train` | Retrain (optional `use_demo`) |
 | POST | `/api/upload` | CSV/XLSX upload + retrain |
 
