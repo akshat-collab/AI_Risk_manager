@@ -51,7 +51,7 @@ def analyze(body: PredictRequest) -> dict:
 @router.get("/transactions")
 def transactions(
     q: str | None = None,
-    risk_level: str | None = None,
+    risk_level: str | None = Query(None, pattern="(?i)^(all|low|medium|high|critical)$"),
     date_from: str | None = None,
     date_to: str | None = None,
     page: int = Query(1, ge=1),
