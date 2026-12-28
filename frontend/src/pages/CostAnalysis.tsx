@@ -20,7 +20,11 @@ export default function CostAnalysis() {
       average_transaction_value: String(avg),
       threshold: String(threshold),
     });
-    api.cost(q.toString()).then((res) => { setData(res); setError(null); }).catch((e) => setError(e.message));
+    let stale = false;
+    api.cost(q.toString())
+      .then((res) => { if (!stale) { setData(res); setError(null); } })
+      .catch((e) => { if (!stale) setError(e.message); });
+    return () => { stale = true; };
   }, [fp, fn, avg, threshold]);
 
   if (!data) return <Card>{error ? `Could not load cost analysis: ${error}` : "Loading cost analysis…"}</Card>;
