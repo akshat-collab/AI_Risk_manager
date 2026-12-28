@@ -127,7 +127,7 @@ async function parseError(res: Response) {
     if (data?.detail !== undefined) return formatDetail(data.detail);
     return JSON.stringify(data);
   } catch {
-    return res.statusText;
+    return res.statusText || `Request failed (${res.status})`;
   }
 }
 
