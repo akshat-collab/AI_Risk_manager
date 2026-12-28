@@ -79,7 +79,8 @@ def transactions(
         rows = [r for r in rows if r.get("timestamp") and r["timestamp"][:10] <= date_to]
     reverse = order.lower() != "asc"
     key = sort if sort in {"timestamp", "amount", "risk_score"} else "timestamp"
-    rows.sort(key=lambda r: (r.get(key) is None, r.get(key)), reverse=reverse)
+    present = sorted((r for r in rows if r.get(key) is not None), key=lambda r: r[key], reverse=reverse)
+    rows = present + [r for r in rows if r.get(key) is None]
     total = len(rows)
     start = (page - 1) * page_size
     page_rows = rows[start : start + page_size]
