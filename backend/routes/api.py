@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import date
 from typing import Literal
 
@@ -9,6 +10,7 @@ from services.state import state
 from utils.schemas import CostConfig, PredictRequest, TrainRequest
 from utils.security import MAX_UPLOAD_BYTES, validate_content_type, validate_upload_filename
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
 
 
@@ -236,7 +238,8 @@ async def upload(file: UploadFile = File(...)) -> dict:
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(400, f"Upload failed: {exc}") from exc
+        logger.exception("Upload failed")
+        raise HTTPException(400, "Upload failed. Check that the file is a valid CSV or XLSX.") from exc
 
 
 @router.get("/options")
