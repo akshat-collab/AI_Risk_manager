@@ -126,7 +126,8 @@ def normalize_dataset(df: pd.DataFrame) -> pd.DataFrame:
     if "is_new_device" in out.columns:
         out["is_new_device"] = (
             out["is_new_device"]
-            .map({True: 1, False: 0, "true": 1, "false": 0, "1": 1, "0": 0, 1: 1, 0: 0})
+            .map(lambda v: str(v).strip().lower())
+            .map({"true": 1, "false": 0, "yes": 1, "no": 0, "1": 1, "0": 0, "1.0": 1, "0.0": 0})
             .fillna(0)
             .astype(int)
         )
