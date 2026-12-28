@@ -7,6 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 
 from services.state import state
+from services.synthetic_data import generate_synthetic_transactions
 from utils.schemas import CostConfig, PredictRequest, TrainRequest
 from utils.security import MAX_UPLOAD_BYTES, validate_content_type, validate_upload_filename
 
@@ -215,7 +216,7 @@ def cost_analysis_post(body: CostConfig) -> dict:
 def train(body: TrainRequest | None = None) -> dict:
     try:
         if body and body.use_demo:
-            df = __import__("services.synthetic_data", fromlist=["generate_synthetic_transactions"]).generate_synthetic_transactions()
+            df = generate_synthetic_transactions()
             return state.fit_dataframe(df, is_demo=True, dataset_name="DEMO / SYNTHETIC DATASET")
         if not len(state.dataset):
             state.bootstrap_demo()
