@@ -65,31 +65,31 @@ export default function Analyzer() {
               <Input type="number" min={0} max={23} value={form.hour} onChange={(e) => set("hour", Number(e.target.value))} />
             </Field>
             <Field label="Customer age">
-              <Input type="number" min={18} value={form.customer_age} onChange={(e) => set("customer_age", Number(e.target.value))} />
+              <Input type="number" min={18} max={100} value={form.customer_age} onChange={(e) => set("customer_age", Number(e.target.value))} />
             </Field>
             <Field label="Account age (days)">
-              <Input type="number" min={0} value={form.account_age_days} onChange={(e) => set("account_age_days", Number(e.target.value))} />
+              <Input type="number" min={0} max={20000} value={form.account_age_days} onChange={(e) => set("account_age_days", Number(e.target.value))} />
             </Field>
             <Field label="Number of transactions">
-              <Input type="number" min={0} value={form.num_transactions} onChange={(e) => set("num_transactions", Number(e.target.value))} />
+              <Input type="number" min={0} max={100000} value={form.num_transactions} onChange={(e) => set("num_transactions", Number(e.target.value))} />
             </Field>
             <Field label="Previous chargebacks">
-              <Input type="number" min={0} value={form.previous_chargebacks} onChange={(e) => set("previous_chargebacks", Number(e.target.value))} />
+              <Input type="number" min={0} max={100} value={form.previous_chargebacks} onChange={(e) => set("previous_chargebacks", Number(e.target.value))} />
             </Field>
             <Field label="Previous returns">
-              <Input type="number" min={0} value={form.previous_returns} onChange={(e) => set("previous_returns", Number(e.target.value))} />
+              <Input type="number" min={0} max={1000} value={form.previous_returns} onChange={(e) => set("previous_returns", Number(e.target.value))} />
             </Field>
             <Field label="Transaction frequency">
-              <Input type="number" step="0.1" min={0} value={form.transaction_frequency} onChange={(e) => set("transaction_frequency", Number(e.target.value))} />
+              <Input type="number" step="0.1" min={0} max={1000} value={form.transaction_frequency} onChange={(e) => set("transaction_frequency", Number(e.target.value))} />
             </Field>
             <Field label="Failed payment attempts">
-              <Input type="number" min={0} value={form.failed_payment_attempts} onChange={(e) => set("failed_payment_attempts", Number(e.target.value))} />
+              <Input type="number" min={0} max={50} value={form.failed_payment_attempts} onChange={(e) => set("failed_payment_attempts", Number(e.target.value))} />
             </Field>
             <Field label="Days since last transaction">
-              <Input type="number" min={0} value={form.days_since_last_transaction} onChange={(e) => set("days_since_last_transaction", Number(e.target.value))} />
+              <Input type="number" min={0} max={3650} value={form.days_since_last_transaction} onChange={(e) => set("days_since_last_transaction", Number(e.target.value))} />
             </Field>
             <Field label="Avg transaction amount">
-              <Input type="number" min={0} value={form.avg_transaction_amount} onChange={(e) => set("avg_transaction_amount", Number(e.target.value))} />
+              <Input type="number" min={0} max={1_000_000_000} value={form.avg_transaction_amount} onChange={(e) => set("avg_transaction_amount", Number(e.target.value))} />
             </Field>
             <Field label="Device type">
               <Select value={form.device_type} onChange={(e) => set("device_type", e.target.value)}>
