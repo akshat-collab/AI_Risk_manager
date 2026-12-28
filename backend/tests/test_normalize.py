@@ -12,3 +12,10 @@ def test_non_string_headers_do_not_crash():
 def test_new_device_flag_accepts_any_case():
     out = normalize_dataset(pd.DataFrame({"is_new_device": ["TRUE", "Yes", "False", 1.0]}))
     assert out["is_new_device"].tolist() == [1, 1, 0, 1]
+
+
+def test_categories_match_prediction_casing():
+    out = normalize_dataset(pd.DataFrame({"device_type": [" Mobile ", None], "location": ["us-ca", "IN-del"]}))
+    assert out["device_type"].iloc[0] == "mobile"
+    assert pd.isna(out["device_type"].iloc[1])
+    assert out["location"].tolist() == ["US-CA", "IN-DEL"]

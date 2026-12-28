@@ -131,6 +131,11 @@ def normalize_dataset(df: pd.DataFrame) -> pd.DataFrame:
             .fillna(0)
             .astype(int)
         )
+    for col, upper in (("device_type", False), ("payment_method", False), ("merchant_category", False), ("location", True)):
+        if col in out.columns:
+            text = out[col].astype("string").str.strip()
+            text = text.str.upper() if upper else text.str.lower()
+            out[col] = text.astype(object).where(text.notna(), np.nan)
     return out
 
 
