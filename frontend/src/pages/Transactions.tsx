@@ -52,12 +52,12 @@ export default function Transactions() {
           </Select>
           <Input type="date" title="From date" value={dateFrom} onChange={(e) => { setPage(1); setDateFrom(e.target.value); }} />
           <Input type="date" title="To date" value={dateTo} onChange={(e) => { setPage(1); setDateTo(e.target.value); }} />
-          <Select value={sort} onChange={(e) => setSort(e.target.value)}>
+          <Select value={sort} onChange={(e) => { setPage(1); setSort(e.target.value); }}>
             <option value="timestamp">Sort: time</option>
             <option value="amount">Sort: amount</option>
             <option value="risk_score">Sort: risk</option>
           </Select>
-          <Select value={order} onChange={(e) => setOrder(e.target.value)}>
+          <Select value={order} onChange={(e) => { setPage(1); setOrder(e.target.value); }}>
             <option value="desc">Descending</option>
             <option value="asc">Ascending</option>
           </Select>
