@@ -84,6 +84,13 @@ class AppState:
                 + " and target is_fraud."
             )
 
+        labels = pd.to_numeric(df[TARGET_COL], errors="coerce")
+        if not labels.isin([0, 1]).all():
+            raise ValueError("is_fraud must contain only 0 or 1, with no blanks.")
+        if labels.value_counts().reindex([0, 1], fill_value=0).min() < 10:
+            raise ValueError("Need at least 10 fraud and 10 non-fraud rows to train and test.")
+        df[TARGET_COL] = labels.astype(int)
+
         result = train_and_evaluate(df)
         best = result.pipelines[result.best_model_name]
         proba = score_frame(best, df)
