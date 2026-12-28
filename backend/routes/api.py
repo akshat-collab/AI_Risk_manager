@@ -56,7 +56,7 @@ def transactions(
     date_to: str | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(12, ge=1, le=100),
-    sort: str = "timestamp",
+    sort: Literal["timestamp", "amount", "risk_score"] = "timestamp",
     order: Literal["asc", "desc"] = "desc",
 ) -> dict:
     if not state.model_online:
@@ -80,9 +80,8 @@ def transactions(
     if date_to:
         rows = [r for r in rows if r.get("timestamp") and r["timestamp"][:10] <= date_to]
     reverse = order.lower() != "asc"
-    key = sort if sort in {"timestamp", "amount", "risk_score"} else "timestamp"
-    present = sorted((r for r in rows if r.get(key) is not None), key=lambda r: r[key], reverse=reverse)
-    rows = present + [r for r in rows if r.get(key) is None]
+    present = sorted((r for r in rows if r.get(sort) is not None), key=lambda r: r[sort], reverse=reverse)
+    rows = present + [r for r in rows if r.get(sort) is None]
     total = len(rows)
     start = (page - 1) * page_size
     page_rows = rows[start : start + page_size]
