@@ -16,6 +16,8 @@ export default function Transactions() {
   const [demo, setDemo] = useState(false);
   const [selected, setSelected] = useState<Prediction | null>(null);
 
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     const params = new URLSearchParams({ q, risk_level: risk, page: String(page), page_size: "12", sort, order });
     if (dateFrom) params.set("date_from", dateFrom);
@@ -24,7 +26,8 @@ export default function Transactions() {
       setItems(res.items);
       setTotal(res.total);
       setDemo(res.is_demo);
-    });
+      setError(null);
+    }).catch((e) => setError(e.message));
   }, [q, risk, page, sort, order, dateFrom, dateTo]);
 
   const pages = Math.max(1, Math.ceil(total / 12));
@@ -34,6 +37,7 @@ export default function Transactions() {
       <h1 className="text-3xl font-semibold">Transactions</h1>
       <p className="mt-2 text-slate-400">Search, filter, and inspect scored activity. Click a row for an explanation panel.</p>
       <DemoBanner show={demo} />
+      {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
 
       <Card className="mt-5">
         <div className="mb-4 grid gap-3 md:grid-cols-4">
