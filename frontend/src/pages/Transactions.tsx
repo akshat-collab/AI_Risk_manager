@@ -94,6 +94,9 @@ export default function Transactions() {
                   <td className="py-3 text-slate-400">{row.status}</td>
                 </tr>
               ))}
+              {items.length === 0 && !error && (
+                <tr><td colSpan={6} className="py-6 text-center text-slate-500">No transactions match these filters.</td></tr>
+              )}
             </tbody>
           </table>
         </div>
