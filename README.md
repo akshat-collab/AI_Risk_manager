@@ -259,7 +259,3 @@ Use this software to **reduce loss and protect legitimate customers**, not to ov
 **AI Risk Manager** · defense-first · stop revenue leakage before it happens.
 
 </div>
-# AI_Risk_manager
-
-## Documentation Status
-Last documentation review: 17 November 2026
