@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Prediction } from "@/lib/api";
-import { Button, Card, DemoBanner, Input, Label, RiskBadge, Select } from "@/components/ui";
+import { Button, Card, DemoBanner, Input, RiskBadge, Select } from "@/components/ui";
 import { fmtPct } from "@/lib/utils";
 
 const defaultForm = {
@@ -173,9 +173,9 @@ export default function Analyzer() {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <Label>{label}</Label>
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-400">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }
