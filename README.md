@@ -212,6 +212,8 @@ On **Cost Analysis** you set the cost of a false positive, the cost of a false n
 | POST | `/api/predict` | Score one transaction |
 | POST | `/api/analyze` | Same as predict |
 | GET | `/api/transactions` | Search / filter / paginate |
+| GET | `/api/transactions/{id}` | One transaction with explanations |
+| GET | `/api/options` | Allowed form values |
 | GET | `/api/metrics` | KPI + test snapshot |
 | GET | `/api/model-performance` | Full comparison + curves |
 | GET | `/api/risk-distribution` | LOW–CRITICAL mix |
