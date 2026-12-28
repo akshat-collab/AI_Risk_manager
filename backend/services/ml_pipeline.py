@@ -105,7 +105,7 @@ class TrainResult:
 
 def map_columns(df: pd.DataFrame) -> pd.DataFrame:
     rename: dict[str, str] = {}
-    lower_map = {c.lower().strip(): c for c in df.columns}
+    lower_map = {str(c).lower().strip(): c for c in df.columns}
     for canonical, aliases in COLUMN_ALIASES.items():
         for alias in aliases:
             if alias in lower_map:
