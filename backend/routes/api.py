@@ -229,7 +229,7 @@ async def upload(file: UploadFile = File(...)) -> dict:
     try:
         validate_upload_filename(file.filename or "")
         validate_content_type(file.content_type)
-        raw = await file.read()
+        raw = await file.read(MAX_UPLOAD_BYTES + 1)
         if len(raw) > MAX_UPLOAD_BYTES:
             raise ValueError("File exceeds the 10 MB upload limit.")
         return state.load_upload(file.filename or "upload.csv", raw)
