@@ -136,6 +136,9 @@ def normalize_dataset(df: pd.DataFrame) -> pd.DataFrame:
             text = out[col].astype("string").str.strip()
             text = text.str.upper() if upper else text.str.lower()
             out[col] = text.astype(object).where(text.notna(), np.nan)
+    for col in NUMERIC_FEATURES:
+        if col in out.columns:
+            out[col] = pd.to_numeric(out[col], errors="coerce")
     return out
 
 
