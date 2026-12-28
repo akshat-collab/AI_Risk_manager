@@ -70,7 +70,7 @@ export default function AppLayout() {
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
             <div className="mb-2 flex items-center justify-between text-xs text-slate-400">
               <span>Model Status</span>
-              <span className="flex items-center gap-1.5 text-emerald-300">
+              <span className={`flex items-center gap-1.5 ${health?.model_online ? "text-emerald-300" : "text-rose-300"}`}>
                 <span className={`h-2 w-2 rounded-full ${health?.model_online ? "bg-emerald-400 shadow-[0_0_10px_#34d399]" : "bg-rose-400"}`} />
                 {health?.model_online ? "ONLINE" : "OFFLINE"}
               </span>
