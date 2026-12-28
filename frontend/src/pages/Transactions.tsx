@@ -22,12 +22,15 @@ export default function Transactions() {
     const params = new URLSearchParams({ q, risk_level: risk, page: String(page), page_size: "12", sort, order });
     if (dateFrom) params.set("date_from", dateFrom);
     if (dateTo) params.set("date_to", dateTo);
+    let stale = false;
     api.transactions(params.toString()).then((res) => {
+      if (stale) return;
       setItems(res.items);
       setTotal(res.total);
       setDemo(res.is_demo);
       setError(null);
-    }).catch((e) => setError(e.message));
+    }).catch((e) => { if (!stale) setError(e.message); });
+    return () => { stale = true; };
   }, [q, risk, page, sort, order, dateFrom, dateTo]);
 
   const pages = Math.max(1, Math.ceil(total / 12));
