@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 
 from services.state import state
@@ -55,7 +57,7 @@ def transactions(
     page: int = Query(1, ge=1),
     page_size: int = Query(12, ge=1, le=100),
     sort: str = "timestamp",
-    order: str = "desc",
+    order: Literal["asc", "desc"] = "desc",
 ) -> dict:
     if not state.model_online:
         raise HTTPException(503, "Model is not online.")
