@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import logging
+from datetime import date
+from typing import Literal
+
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 
 from services.state import state
+from services.synthetic_data import generate_synthetic_transactions
 from utils.schemas import CostConfig, PredictRequest, TrainRequest
 from utils.security import MAX_UPLOAD_BYTES, validate_content_type, validate_upload_filename
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
 
 
@@ -38,7 +44,8 @@ def predict(body: PredictRequest) -> dict:
     except RuntimeError as exc:
         raise HTTPException(503, str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(400, f"Prediction failed: {exc}") from exc
+        logger.exception("Prediction failed")
+        raise HTTPException(500, "Prediction failed. See the server log.") from exc
 
 
 @router.post("/analyze")
@@ -49,21 +56,21 @@ def analyze(body: PredictRequest) -> dict:
 @router.get("/transactions")
 def transactions(
     q: str | None = None,
-    risk_level: str | None = None,
-    date_from: str | None = None,
-    date_to: str | None = None,
+    risk_level: str | None = Query(None, pattern="(?i)^(all|low|medium|high|critical)$"),
+    date_from: date | None = None,
+    date_to: date | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(12, ge=1, le=100),
-    sort: str = "timestamp",
-    order: str = "desc",
+    sort: Literal["timestamp", "amount", "risk_score"] = "timestamp",
+    order: Literal["asc", "desc"] = "desc",
 ) -> dict:
     if not state.model_online:
         raise HTTPException(503, "Model is not online.")
     from services.monitoring import transactions_payload
 
     rows = transactions_payload(state.scored)
-    if q:
-        needle = q.lower()
+    if q and q.strip():
+        needle = q.strip().lower()
         rows = [
             r
             for r in rows
@@ -74,12 +81,12 @@ def transactions(
     if risk_level and risk_level.upper() != "ALL":
         rows = [r for r in rows if r["risk_level"] == risk_level.upper()]
     if date_from:
-        rows = [r for r in rows if r.get("timestamp") and r["timestamp"][:10] >= date_from]
+        rows = [r for r in rows if r.get("timestamp") and r["timestamp"][:10] >= date_from.isoformat()]
     if date_to:
-        rows = [r for r in rows if r.get("timestamp") and r["timestamp"][:10] <= date_to]
+        rows = [r for r in rows if r.get("timestamp") and r["timestamp"][:10] <= date_to.isoformat()]
     reverse = order.lower() != "asc"
-    key = sort if sort in {"timestamp", "amount", "risk_score"} else "timestamp"
-    rows.sort(key=lambda r: (r.get(key) is None, r.get(key)), reverse=reverse)
+    present = sorted((r for r in rows if r.get(sort) is not None), key=lambda r: r[sort], reverse=reverse)
+    rows = present + [r for r in rows if r.get(sort) is None]
     total = len(rows)
     start = (page - 1) * page_size
     page_rows = rows[start : start + page_size]
@@ -209,7 +216,7 @@ def cost_analysis_post(body: CostConfig) -> dict:
 def train(body: TrainRequest | None = None) -> dict:
     try:
         if body and body.use_demo:
-            df = __import__("services.synthetic_data", fromlist=["generate_synthetic_transactions"]).generate_synthetic_transactions()
+            df = generate_synthetic_transactions()
             return state.fit_dataframe(df, is_demo=True, dataset_name="DEMO / SYNTHETIC DATASET")
         if not len(state.dataset):
             state.bootstrap_demo()
@@ -218,7 +225,8 @@ def train(body: TrainRequest | None = None) -> dict:
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(500, f"Training failed: {exc}") from exc
+        logger.exception("Training failed")
+        raise HTTPException(500, "Training failed. See the server log.") from exc
 
 
 @router.post("/upload")
@@ -226,14 +234,15 @@ async def upload(file: UploadFile = File(...)) -> dict:
     try:
         validate_upload_filename(file.filename or "")
         validate_content_type(file.content_type)
-        raw = await file.read()
+        raw = await file.read(MAX_UPLOAD_BYTES + 1)
         if len(raw) > MAX_UPLOAD_BYTES:
             raise ValueError("File exceeds the 10 MB upload limit.")
         return state.load_upload(file.filename or "upload.csv", raw)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(400, f"Upload failed: {exc}") from exc
+        logger.exception("Upload failed")
+        raise HTTPException(400, "Upload failed. Check that the file is a valid CSV or XLSX.") from exc
 
 
 @router.get("/options")

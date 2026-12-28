@@ -105,7 +105,7 @@ class TrainResult:
 
 def map_columns(df: pd.DataFrame) -> pd.DataFrame:
     rename: dict[str, str] = {}
-    lower_map = {c.lower().strip(): c for c in df.columns}
+    lower_map = {str(c).lower().strip(): c for c in df.columns}
     for canonical, aliases in COLUMN_ALIASES.items():
         for alias in aliases:
             if alias in lower_map:
@@ -126,10 +126,19 @@ def normalize_dataset(df: pd.DataFrame) -> pd.DataFrame:
     if "is_new_device" in out.columns:
         out["is_new_device"] = (
             out["is_new_device"]
-            .map({True: 1, False: 0, "true": 1, "false": 0, "1": 1, "0": 0, 1: 1, 0: 0})
+            .map(lambda v: str(v).strip().lower())
+            .map({"true": 1, "false": 0, "yes": 1, "no": 0, "1": 1, "0": 0, "1.0": 1, "0.0": 0})
             .fillna(0)
             .astype(int)
         )
+    for col, upper in (("device_type", False), ("payment_method", False), ("merchant_category", False), ("location", True)):
+        if col in out.columns:
+            text = out[col].astype("string").str.strip()
+            text = text.str.upper() if upper else text.str.lower()
+            out[col] = text.astype(object).where(text.notna(), np.nan)
+    for col in NUMERIC_FEATURES:
+        if col in out.columns:
+            out[col] = pd.to_numeric(out[col], errors="coerce")
     return out
 
 

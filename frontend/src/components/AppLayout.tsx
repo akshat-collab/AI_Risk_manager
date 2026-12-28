@@ -70,7 +70,7 @@ export default function AppLayout() {
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
             <div className="mb-2 flex items-center justify-between text-xs text-slate-400">
               <span>Model Status</span>
-              <span className="flex items-center gap-1.5 text-emerald-300">
+              <span className={`flex items-center gap-1.5 ${health?.model_online ? "text-emerald-300" : "text-rose-300"}`}>
                 <span className={`h-2 w-2 rounded-full ${health?.model_online ? "bg-emerald-400 shadow-[0_0_10px_#34d399]" : "bg-rose-400"}`} />
                 {health?.model_online ? "ONLINE" : "OFFLINE"}
               </span>
@@ -90,6 +90,13 @@ export default function AppLayout() {
               Stop revenue leakage before it happens.
             </div>
           </header>
+          <nav aria-label="Pages" className="flex gap-2 overflow-x-auto border-b border-white/10 px-4 py-2 lg:hidden">
+            {links.map(({ to, label }) => (
+              <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${isActive ? "bg-cyan-400/10 text-cyan-200" : "text-slate-400"}`}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
           <main className="px-4 py-6 lg:px-8">
             <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
               <Outlet />

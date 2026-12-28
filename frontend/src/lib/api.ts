@@ -127,7 +127,7 @@ async function parseError(res: Response) {
     if (data?.detail !== undefined) return formatDetail(data.detail);
     return JSON.stringify(data);
   } catch {
-    return res.statusText;
+    return res.statusText || `Request failed (${res.status})`;
   }
 }
 
@@ -162,7 +162,7 @@ export const api = {
   predict: (body: unknown) => postJson<Prediction>("/api/analyze", body),
   transactions: (params: string) =>
     getJson<{ total: number; page: number; page_size: number; items: TransactionRow[]; is_demo: boolean }>(`/api/transactions?${params}`),
-  transaction: (id: string) => getJson<Prediction>(`/api/transactions/${id}`),
+  transaction: (id: string) => getJson<Prediction>(`/api/transactions/${encodeURIComponent(id)}`),
   performance: () => getJson<any>("/api/model-performance"),
   trends: () => getJson<any>("/api/trends"),
   alerts: () => getJson<{ is_demo: boolean; spike: Spike | null; items: any[] }>("/api/alerts"),

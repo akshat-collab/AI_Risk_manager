@@ -11,6 +11,8 @@ export default function CostAnalysis() {
   const [threshold, setThreshold] = useState(0.5);
   const [data, setData] = useState<any>(null);
 
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     const q = new URLSearchParams({
       cost_false_positive: String(fp),
@@ -18,10 +20,14 @@ export default function CostAnalysis() {
       average_transaction_value: String(avg),
       threshold: String(threshold),
     });
-    api.cost(q.toString()).then(setData);
+    let stale = false;
+    api.cost(q.toString())
+      .then((res) => { if (!stale) { setData(res); setError(null); } })
+      .catch((e) => { if (!stale) setError(e.message); });
+    return () => { stale = true; };
   }, [fp, fn, avg, threshold]);
 
-  if (!data) return <Card>Loading cost analysis…</Card>;
+  if (!data) return <Card>{error ? `Could not load cost analysis: ${error}` : "Loading cost analysis…"}</Card>;
   const s = data.selected;
 
   return (
@@ -31,6 +37,7 @@ export default function CostAnalysis() {
         False positives can incorrectly flag legitimate customers. Move the threshold to see how precision, recall, and expected cost change on the held-out test set.
       </p>
       <DemoBanner show={data.is_demo} />
+      {error && <p className="mt-3 text-sm text-rose-300">{error}</p>}
 
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         <Card>

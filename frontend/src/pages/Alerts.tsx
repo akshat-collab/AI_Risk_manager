@@ -12,9 +12,11 @@ const tone: Record<string, string> = {
 
 export default function Alerts() {
   const [data, setData] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    api.alerts().then(setData);
+    api.alerts().then(setData).catch((e) => setError(e.message));
   }, []);
+  if (error) return <Card>Could not load alerts: {error}</Card>;
   if (!data) return <Card>Loading alerts…</Card>;
 
   return (

@@ -217,8 +217,9 @@ def detect_spike(scored: pd.DataFrame, window: int = 14, z_thresh: float = 2.35)
         iso_flag = iso_pred[-1] == -1
 
     series = daily["rate"]
-    roll_mean = series.rolling(window=min(window, len(series) - 1), min_periods=5).mean()
-    roll_std = series.rolling(window=min(window, len(series) - 1), min_periods=5).std().replace(0, np.nan)
+    previous = series.shift(1)
+    roll_mean = previous.rolling(window=min(window, len(series) - 1), min_periods=5).mean()
+    roll_std = previous.rolling(window=min(window, len(series) - 1), min_periods=5).std().replace(0, np.nan)
     z = (series - roll_mean) / roll_std
     last_date = series.index[-1]
     last_rate = float(series.iloc[-1])

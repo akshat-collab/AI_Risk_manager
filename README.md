@@ -120,6 +120,21 @@ Interactive API docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 ---
 
+## Tests
+
+```bash
+cd backend
+python -m pip install -r requirements-dev.txt
+python -m pytest tests
+```
+
+```bash
+cd frontend
+npm run build
+```
+
+---
+
 ## What you can do
 
 | Step | Screen |
@@ -212,6 +227,8 @@ On **Cost Analysis** you set the cost of a false positive, the cost of a false n
 | POST | `/api/predict` | Score one transaction |
 | POST | `/api/analyze` | Same as predict |
 | GET | `/api/transactions` | Search / filter / paginate |
+| GET | `/api/transactions/{id}` | One transaction with explanations |
+| GET | `/api/options` | Allowed form values |
 | GET | `/api/metrics` | KPI + test snapshot |
 | GET | `/api/model-performance` | Full comparison + curves |
 | GET | `/api/risk-distribution` | LOW–CRITICAL mix |
@@ -259,7 +276,3 @@ Use this software to **reduce loss and protect legitimate customers**, not to ov
 **AI Risk Manager** · defense-first · stop revenue leakage before it happens.
 
 </div>
-# AI_Risk_manager
-
-## Documentation Status
-Last documentation review: 17 November 2026

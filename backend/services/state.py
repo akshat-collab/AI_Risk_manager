@@ -37,9 +37,6 @@ from services.monitoring import (
 from services.synthetic_data import generate_synthetic_transactions
 from utils.security import MAX_ROWS, MAX_UPLOAD_BYTES
 
-MODELS_DIR = None  # set from main
-
-
 class AppState:
     def __init__(self) -> None:
         self.lock = Lock()
@@ -83,6 +80,13 @@ class AppState:
                 + ", ".join(required_feature_columns())
                 + " and target is_fraud."
             )
+
+        labels = pd.to_numeric(df[TARGET_COL], errors="coerce")
+        if not labels.isin([0, 1]).all():
+            raise ValueError("is_fraud must contain only 0 or 1, with no blanks.")
+        if labels.value_counts().reindex([0, 1], fill_value=0).min() < 10:
+            raise ValueError("Need at least 10 fraud and 10 non-fraud rows to train and test.")
+        df[TARGET_COL] = labels.astype(int)
 
         result = train_and_evaluate(df)
         best = result.pipelines[result.best_model_name]
@@ -163,21 +167,23 @@ class AppState:
                 }
             ]
         )
-        pipe = self.pipelines[self.best_model_name]
+        with self.lock:
+            name, pipe = self.best_model_name, self.pipelines[self.best_model_name]
+            threshold, fitted_background, is_demo = self.threshold, self.background, self.is_demo
         proba = float(pipe.predict_proba(row)[0, 1])
         score = float(np.clip(round(proba * 100, 1), 0, 100))
         level = risk_level(score)
-        background = self.background if self.background is not None else row
+        background = fitted_background if fitted_background is not None else row
         explanations = explain_instance(pipe, row, background)
         return {
             "risk_score": score,
             "probability": round(proba, 4),
             "risk_level": level,
             "recommendation": recommendation(level),
-            "threshold": self.threshold,
-            "predicted_fraud": bool(proba >= self.threshold),
-            "model": self.best_model_name,
-            "is_demo": self.is_demo,
+            "threshold": threshold,
+            "predicted_fraud": bool(proba >= threshold),
+            "model": name,
+            "is_demo": is_demo,
             "explanations": explanations,
             "disclaimer": (
                 "These are model-derived indicators, not proof of fraud. "

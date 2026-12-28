@@ -16,15 +16,21 @@ export default function Transactions() {
   const [demo, setDemo] = useState(false);
   const [selected, setSelected] = useState<Prediction | null>(null);
 
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     const params = new URLSearchParams({ q, risk_level: risk, page: String(page), page_size: "12", sort, order });
     if (dateFrom) params.set("date_from", dateFrom);
     if (dateTo) params.set("date_to", dateTo);
+    let stale = false;
     api.transactions(params.toString()).then((res) => {
+      if (stale) return;
       setItems(res.items);
       setTotal(res.total);
       setDemo(res.is_demo);
-    });
+      setError(null);
+    }).catch((e) => { if (!stale) setError(e.message); });
+    return () => { stale = true; };
   }, [q, risk, page, sort, order, dateFrom, dateTo]);
 
   const pages = Math.max(1, Math.ceil(total / 12));
@@ -34,23 +40,24 @@ export default function Transactions() {
       <h1 className="text-3xl font-semibold">Transactions</h1>
       <p className="mt-2 text-slate-400">Search, filter, and inspect scored activity. Click a row for an explanation panel.</p>
       <DemoBanner show={demo} />
+      {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
 
       <Card className="mt-5">
         <div className="mb-4 grid gap-3 md:grid-cols-4">
-          <Input placeholder="Search ID, signal, location" value={q} onChange={(e) => { setPage(1); setQ(e.target.value); }} />
-          <Select value={risk} onChange={(e) => { setPage(1); setRisk(e.target.value); }}>
+          <Input aria-label="Search transactions" placeholder="Search ID, signal, location" value={q} onChange={(e) => { setPage(1); setQ(e.target.value); }} />
+          <Select aria-label="Risk level" value={risk} onChange={(e) => { setPage(1); setRisk(e.target.value); }}>
             {["ALL", "LOW", "MEDIUM", "HIGH", "CRITICAL"].map((v) => (
               <option key={v}>{v}</option>
             ))}
           </Select>
-          <Input type="date" title="From date" value={dateFrom} onChange={(e) => { setPage(1); setDateFrom(e.target.value); }} />
-          <Input type="date" title="To date" value={dateTo} onChange={(e) => { setPage(1); setDateTo(e.target.value); }} />
-          <Select value={sort} onChange={(e) => setSort(e.target.value)}>
+          <Input type="date" aria-label="From date" title="From date" value={dateFrom} onChange={(e) => { setPage(1); setDateFrom(e.target.value); }} />
+          <Input type="date" aria-label="To date" title="To date" value={dateTo} onChange={(e) => { setPage(1); setDateTo(e.target.value); }} />
+          <Select aria-label="Sort field" value={sort} onChange={(e) => { setPage(1); setSort(e.target.value); }}>
             <option value="timestamp">Sort: time</option>
             <option value="amount">Sort: amount</option>
             <option value="risk_score">Sort: risk</option>
           </Select>
-          <Select value={order} onChange={(e) => setOrder(e.target.value)}>
+          <Select aria-label="Sort direction" value={order} onChange={(e) => { setPage(1); setOrder(e.target.value); }}>
             <option value="desc">Descending</option>
             <option value="asc">Ascending</option>
           </Select>
@@ -87,6 +94,9 @@ export default function Transactions() {
                   <td className="py-3 text-slate-400">{row.status}</td>
                 </tr>
               ))}
+              {items.length === 0 && !error && (
+                <tr><td colSpan={6} className="py-6 text-center text-slate-500">No transactions match these filters.</td></tr>
+              )}
             </tbody>
           </table>
         </div>
