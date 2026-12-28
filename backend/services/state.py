@@ -37,9 +37,6 @@ from services.monitoring import (
 from services.synthetic_data import generate_synthetic_transactions
 from utils.security import MAX_ROWS, MAX_UPLOAD_BYTES
 
-MODELS_DIR = None  # set from main
-
-
 class AppState:
     def __init__(self) -> None:
         self.lock = Lock()
