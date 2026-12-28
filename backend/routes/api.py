@@ -65,8 +65,8 @@ def transactions(
     from services.monitoring import transactions_payload
 
     rows = transactions_payload(state.scored)
-    if q:
-        needle = q.lower()
+    if q and q.strip():
+        needle = q.strip().lower()
         rows = [
             r
             for r in rows

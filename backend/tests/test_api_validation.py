@@ -14,3 +14,7 @@ def test_risk_level_filter_is_validated(client):
 def test_malformed_date_is_rejected(client):
     assert client.get("/api/transactions?date_from=yesterday").status_code == 422
     assert client.get("/api/transactions?date_from=2020-01-01").json()["total"] > 0
+
+
+def test_search_ignores_surrounding_spaces(client):
+    assert client.get("/api/transactions", params={"q": "  TXN-100001  "}).json()["total"] == 1
