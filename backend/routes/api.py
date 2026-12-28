@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
@@ -52,8 +53,8 @@ def analyze(body: PredictRequest) -> dict:
 def transactions(
     q: str | None = None,
     risk_level: str | None = Query(None, pattern="(?i)^(all|low|medium|high|critical)$"),
-    date_from: str | None = None,
-    date_to: str | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(12, ge=1, le=100),
     sort: Literal["timestamp", "amount", "risk_score"] = "timestamp",
@@ -76,9 +77,9 @@ def transactions(
     if risk_level and risk_level.upper() != "ALL":
         rows = [r for r in rows if r["risk_level"] == risk_level.upper()]
     if date_from:
-        rows = [r for r in rows if r.get("timestamp") and r["timestamp"][:10] >= date_from]
+        rows = [r for r in rows if r.get("timestamp") and r["timestamp"][:10] >= date_from.isoformat()]
     if date_to:
-        rows = [r for r in rows if r.get("timestamp") and r["timestamp"][:10] <= date_to]
+        rows = [r for r in rows if r.get("timestamp") and r["timestamp"][:10] <= date_to.isoformat()]
     reverse = order.lower() != "asc"
     present = sorted((r for r in rows if r.get(sort) is not None), key=lambda r: r[sort], reverse=reverse)
     rows = present + [r for r in rows if r.get(sort) is None]

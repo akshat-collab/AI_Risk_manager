@@ -9,3 +9,8 @@ def test_unknown_sort_is_rejected(client):
 def test_risk_level_filter_is_validated(client):
     assert client.get("/api/transactions?risk_level=severe").status_code == 422
     assert client.get("/api/transactions?risk_level=high").status_code == 200
+
+
+def test_malformed_date_is_rejected(client):
+    assert client.get("/api/transactions?date_from=yesterday").status_code == 422
+    assert client.get("/api/transactions?date_from=2020-01-01").json()["total"] > 0
