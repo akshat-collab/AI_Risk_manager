@@ -120,6 +120,21 @@ Interactive API docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 ---
 
+## Tests
+
+```bash
+cd backend
+python -m pip install -r requirements-dev.txt
+python -m pytest tests
+```
+
+```bash
+cd frontend
+npm run build
+```
+
+---
+
 ## What you can do
 
 | Step | Screen |
