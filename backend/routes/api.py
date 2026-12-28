@@ -223,7 +223,8 @@ def train(body: TrainRequest | None = None) -> dict:
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(500, f"Training failed: {exc}") from exc
+        logger.exception("Training failed")
+        raise HTTPException(500, "Training failed. See the server log.") from exc
 
 
 @router.post("/upload")
