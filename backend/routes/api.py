@@ -43,7 +43,8 @@ def predict(body: PredictRequest) -> dict:
     except RuntimeError as exc:
         raise HTTPException(503, str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(400, f"Prediction failed: {exc}") from exc
+        logger.exception("Prediction failed")
+        raise HTTPException(500, "Prediction failed. See the server log.") from exc
 
 
 @router.post("/analyze")
