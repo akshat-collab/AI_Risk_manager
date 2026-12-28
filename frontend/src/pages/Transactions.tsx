@@ -44,20 +44,20 @@ export default function Transactions() {
 
       <Card className="mt-5">
         <div className="mb-4 grid gap-3 md:grid-cols-4">
-          <Input placeholder="Search ID, signal, location" value={q} onChange={(e) => { setPage(1); setQ(e.target.value); }} />
-          <Select value={risk} onChange={(e) => { setPage(1); setRisk(e.target.value); }}>
+          <Input aria-label="Search transactions" placeholder="Search ID, signal, location" value={q} onChange={(e) => { setPage(1); setQ(e.target.value); }} />
+          <Select aria-label="Risk level" value={risk} onChange={(e) => { setPage(1); setRisk(e.target.value); }}>
             {["ALL", "LOW", "MEDIUM", "HIGH", "CRITICAL"].map((v) => (
               <option key={v}>{v}</option>
             ))}
           </Select>
-          <Input type="date" title="From date" value={dateFrom} onChange={(e) => { setPage(1); setDateFrom(e.target.value); }} />
-          <Input type="date" title="To date" value={dateTo} onChange={(e) => { setPage(1); setDateTo(e.target.value); }} />
-          <Select value={sort} onChange={(e) => { setPage(1); setSort(e.target.value); }}>
+          <Input type="date" aria-label="From date" title="From date" value={dateFrom} onChange={(e) => { setPage(1); setDateFrom(e.target.value); }} />
+          <Input type="date" aria-label="To date" title="To date" value={dateTo} onChange={(e) => { setPage(1); setDateTo(e.target.value); }} />
+          <Select aria-label="Sort field" value={sort} onChange={(e) => { setPage(1); setSort(e.target.value); }}>
             <option value="timestamp">Sort: time</option>
             <option value="amount">Sort: amount</option>
             <option value="risk_score">Sort: risk</option>
           </Select>
-          <Select value={order} onChange={(e) => { setPage(1); setOrder(e.target.value); }}>
+          <Select aria-label="Sort direction" value={order} onChange={(e) => { setPage(1); setOrder(e.target.value); }}>
             <option value="desc">Descending</option>
             <option value="asc">Ascending</option>
           </Select>
