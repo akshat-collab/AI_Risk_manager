@@ -94,6 +94,13 @@ On startup the API trains **Logistic Regression**, **Random Forest**, and **XGBo
 
 ## Quick start
 
+```bash
+git clone https://github.com/akshat-collab/AI_Risk_manager.git
+cd AI_Risk_manager
+```
+
+Run the backend and frontend in separate terminals, each starting from this folder.
+
 **Backend**
 
 ```bash
